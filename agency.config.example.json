@@ -1,0 +1,18 @@
+{
+  "agency_name": "Tera Dev",
+  "agency_email": "hola@tuagencia.com",
+  "sender_name": "",
+  "services": [
+    "sitios web estáticos con Astro (rápidos y de bajo mantenimiento)",
+    "WordPress a medida con plugins propios (arc-*)",
+    "diseño con el sistema propio Karibase",
+    "SEO local y optimización de conversión",
+    "mantenimiento web con observabilidad",
+    "automatización de procesos (n8n, Make, Google Apps Script)"
+  ],
+  "preview_domain": "https://demo.tuagencia.com",
+  "stitch_project_title": "teradev-web — previews",
+  "menuflow_url": "https://minuflow.web.app",
+  "menuflow_price_from": "8",
+  "menuflow_bcv_ref": "400"
+}

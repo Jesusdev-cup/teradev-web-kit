@@ -1,0 +1,7 @@
+{
+  "name": "google-maps-scraper-kit",
+  "version": "0.2.0",
+  "description": "Script Node.js local para Claude Code, Gemini CLI y cualquier asistente con terminal: búsqueda local, CSV, auditoría web y mensajes personalizados.",
+  "author": { "name": "TeraDev" },
+  "license": "AGPL-3.0-or-later"
+}

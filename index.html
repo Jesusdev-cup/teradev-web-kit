@@ -1,0 +1,189 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tera Dev — Panel y previews</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,"Segoe UI",Arial;background:#0b1220;color:#e2e8f0;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{background:#f59e0b;color:#1c1305;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
+.chip{font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;border:1px solid #334155;color:#94a3b8;margin-left:auto;cursor:default}
+.chip.ok{color:#4ade80;border-color:#14532d;background:#052e16}
+.chip.off{color:#fbbf24;border-color:#92400e;background:#1c1408;cursor:pointer}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;margin-top:18px}
+label{display:block;font-size:12px;color:#94a3b8;margin:10px 0 4px;font-weight:600}
+select,input[type=text],input[type=number]{width:100%;background:#1e293b;border:1px solid #334155;color:#e2e8f0;border-radius:8px;padding:9px 11px;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px}
+button{background:#f59e0b;border:0;color:#1c1305;font-weight:800;font-size:15px;padding:12px 22px;border-radius:10px;cursor:pointer;margin-top:16px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stop{background:#ef4444;color:#fff;margin-left:10px}
+.copy{background:#334155;color:#e2e8f0;font-size:12px;font-weight:600;padding:6px 12px;margin:0 0 0 10px}
+pre{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:14px;font-size:12.5px;line-height:1.5;max-height:380px;overflow:auto;white-space:pre-wrap;margin-top:14px}
+.st{font-size:12.5px;font-weight:700;margin-top:14px}
+.st.ok{color:#4ade80}.st.err{color:#f87171}.st.run{color:#fbbf24}
+.warn{background:#1c1408;border:1px solid #92400e;color:#fbbf24;border-radius:8px;padding:9px 12px;font-size:12.5px;margin-top:14px;display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:14px}
+.pv-card{display:block;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:16px;color:#e2e8f0;text-decoration:none}
+.pv-card b{display:block;font-size:14.5px}
+.pv-card span{font-size:11.5px;color:#64748b}
+.pv-card:hover{border-color:#f59e0b}
+h2{font-size:16px;margin-top:26px;color:#cbd5e1}
+.cmdbox{display:none;margin-top:14px}
+.cmdbox pre{max-height:none}
+</style></head><body><div class="wrap">
+<h1>Tera Dev <span class="tag">Panel de comandos</span><span class="chip" id="chip">Conectando…</span></h1>
+<p style="color:#94a3b8;font-size:13px;margin-top:6px">Rellena el formulario y pulsa <b>Ejecutar</b>. Ejecuta en el PC donde esté abierto el panel local (<b>EMPEZAR-AQUI.cmd</b>); si está apagado, te da el comando listo para copiar.</p>
+<div class="card" style="border-color:#92400e">
+<div class="row">
+<div><label>Ciudad</label><input id="q_city" type="text" value="Barquisimeto"></div>
+<div><label>Tipo de negocio</label><input id="q_niche" type="text" value="restaurantes"></div>
+</div>
+<button id="quickGo">⚡ Buscar leads, auditarlos y generar previews</button>
+<div id="urlRow" style="border-top:1px solid #1e293b;margin-top:16px;padding-top:4px">
+<label>O pega la URL de una web: la rediseña y la publica al instante</label>
+<input id="q_url" type="text" placeholder="https://negocio.com">
+<button id="urlGo">🎨 Rediseñar y publicar</button>
+</div>
+</div>
+<div class="card">
+<div class="row">
+<div><label>Kit</label><select id="kit"><option value="web">WEB — diseño de sitios</option><option value="social">SOCIAL — redes sociales</option></select></div>
+<div><label>Comando</label><select id="cmd"></select></div>
+</div>
+<div id="fields" class="row"></div>
+<button id="go">Ejecutar ▶</button><button id="stopBtn" class="stop" style="display:none">Detener ■</button>
+<div id="status" class="st"></div>
+<div class="warn" id="warn">⚠ Si se abre un Chrome pidiendo aceptar cookies de Google, acéptalas una vez — el proceso continúa solo.</div>
+<div class="cmdbox" id="cmdbox"><label>Comando equivalente (copia y pega en la terminal del kit):</label><pre id="cmdline" style="display:block"></pre><button class="copy" id="copyBtn">Copiar comando</button></div>
+<pre id="log" style="display:none"></pre>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">Cómo usar este kit</h2>
+<p style="color:#94a3b8;font-size:13px">Herramienta local (Node.js 18+) para buscar leads en Google Maps, auditar su web, priorizarlos y generar previews, informes y borradores de contacto. Código: <a href="https://github.com/Jesusdev-cup/teradev-web-kit" style="color:#38bdf8">github.com/Jesusdev-cup/teradev-web-kit</a></p>
+<label>Instalación:</label>
+<pre style="display:block">cd teradev-web-kit
+npm install
+npx playwright install chromium
+cp agency.config.example.json agency.config.json   # edítalo con los datos de tu agencia
+node teradev-web.mjs setup                          # verifica la instalación</pre>
+<label>Pipeline completo (buscar → auditar → priorizar → diseños):</label>
+<pre style="display:block">node teradev-web.mjs pipeline "restaurantes" "Barquisimeto" --limit 20 --designs 5</pre>
+<label>Comandos principales:</label>
+<pre style="display:block">search · audit · qualify · report · preview · showcase · draft
+gmail-drafts · whatsapp · publish --deploy · dashboard · track</pre>
+<p style="color:#94a3b8;font-size:12.5px;margin-top:12px">Entrada fácil en Windows: <b>EMPEZAR-AQUI.cmd</b> abre este mismo panel en local (localhost:4321). Documentación completa en el <a href="https://github.com/Jesusdev-cup/teradev-web-kit#readme" style="color:#38bdf8">README del repo</a>.</p>
+</div>
+<h2>Previews publicados</h2>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const KIT_HOME='web',SCRIPT={web:'teradev-web.mjs',social:'teradev-social.mjs'},SPECS={"web":[{"id":"pipeline","label":"⭐ Pipeline completo (buscar → auditar → diseños)","fields":[["niche","Nicho","restaurantes"],["city","Ciudad","Barquisimeto"],["limit","Leads","20"],["designs","Diseños Stitch","5"]],"argv":["{niche}","{city}","--limit","{limit}","--designs","{designs}"]},{"id":"search","label":"Buscar en Google Maps","fields":[["niche","Nicho","restaurantes"],["city","Ciudad","Barquisimeto"],["limit","Leads","20"],["output","CSV salida","data/leads.csv"]],"argv":["{niche}","{city}","--limit","{limit}","--output","{output}"]},{"id":"audit","label":"Auditar webs","fields":[["csv","CSV de entrada","data/leads.csv","csv"],["output","CSV salida","data/audit.csv"]],"argv":["{csv}","--output","{output}"]},{"id":"qualify","label":"Priorizar leads","fields":[["csv","CSV de entrada","data/audit.csv","csv"],["output","CSV salida","data/priorizados.csv"]],"argv":["{csv}","--output","{output}"]},{"id":"report","label":"Informe comercial","fields":[["csv","CSV","data/priorizados.csv","csv"],["query","Descripción",""]],"argv":["{csv}","--output","reports/informe.md","--query","{query}"]},{"id":"preview","label":"Diseños Stitch","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","5"],["force","--force (regenerar)",false,"check"]],"argv":["{csv}","--limit","{limit}","--output","previews","?force:--force"]},{"id":"showcase","label":"Showcase animado (scroll-driven)","fields":[["csv","CSV","data/priorizados.csv","csv"],["index","Índice del lead","0"],["force","--force (cualquier rubro)",false,"check"]],"argv":["{csv}","--index","{index}","--output","previews","?force:--force"]},{"id":"redesign","label":"🎨 Rediseñar una web (URL) y publicar","fields":[["url","URL del sitio","https://ejemplo.com"]],"argv":["{url}"]},{"id":"screenshot","label":"Captura web actual","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"favicon","label":"Favicon branded","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"seo-plan","label":"Propuesta SEO","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"audit-report","label":"Informe branded por cliente","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"contacts","label":"Extraer contactos","fields":[["csv","CSV","data/priorizados.csv","csv"],["output","CSV salida","data/contactos.csv"]],"argv":["{csv}","--output","{output}"]},{"id":"draft","label":"Mensaje de venta","fields":[["csv","CSV","data/priorizados.csv","csv"],["index","Índice del lead","0"],["step","Paso (1/2/3)","1"]],"argv":["{csv}","--index","{index}","--step","{step}"]},{"id":"whatsapp","label":"Enlaces WhatsApp","fields":[["csv","CSV","data/priorizados.csv","csv"],["cc","Código país","58"],["step","Paso (1/2/3)","1"]],"argv":["{csv}","--output","data/whatsapp.csv","--cc","{cc}","--step","{step}"]},{"id":"gmail-drafts","label":"Borradores Gmail","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"],["dry","--dry-run (solo .eml)",false,"check"]],"argv":["{csv}","--limit","{limit}","?dry:--dry-run"]},{"id":"publish","label":"🚀 Publicar previews a Firebase","fields":[["csv","CSV (opcional p/ preview_url)","","csv"],["deploy","--deploy (subir a Firebase)",false,"check"]],"argv":["?{csv}","?deploy:--deploy"]},{"id":"dashboard","label":"Dashboard HTML","fields":[["csv","CSV","data/priorizados.csv","csv"]],"argv":["{csv}"]},{"id":"track","label":"Ver seguimiento (CRM)","fields":[],"argv":[]},{"id":"menuflow-pipeline","label":"🍽 MinuFlow pipeline","fields":[["niche","Nicho","restaurantes"],["city","Ciudad","Barquisimeto"],["limit","Leads","20"],["demos","Demos de menú","5"]],"argv":["{niche}","{city}","--limit","{limit}","--demos","{demos}"]},{"id":"menuflow-audit","label":"MinuFlow: auditar","fields":[["csv","CSV","data/leads.csv","csv"],["output","CSV salida","data/menuflow.csv"]],"argv":["{csv}","--output","{output}"]},{"id":"menuflow-demo","label":"MinuFlow: demos de menú","fields":[["csv","CSV","data/menuflow.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"menuflow-whatsapp","label":"MinuFlow: WhatsApp","fields":[["csv","CSV","data/menuflow.csv","csv"],["cc","Código país","58"]],"argv":["{csv}","--output","data/wa-menuflow.csv","--cc","{cc}"]},{"id":"setup","label":"🔧 Verificar instalación","fields":[],"argv":[]}],"social":[{"id":"pipeline","label":"⭐ Pipeline completo (buscar → auditar redes → mockups)","fields":[["niche","Nicho","restaurantes"],["city","Ciudad","Barquisimeto"],["limit","Leads","20"],["designs","Mockups Stitch","5"]],"argv":["{niche}","{city}","--limit","{limit}","--designs","{designs}"]},{"id":"search","label":"Buscar en Google Maps","fields":[["niche","Nicho","restaurantes"],["city","Ciudad","Barquisimeto"],["limit","Leads","20"],["output","CSV salida","data/leads.csv"]],"argv":["{niche}","{city}","--limit","{limit}","--output","{output}"]},{"id":"social-audit","label":"Auditar redes sociales","fields":[["csv","CSV de entrada","data/leads.csv","csv"],["output","CSV salida","data/social.csv"],["discover","--discover (perfiles ocultos)",false,"check"]],"argv":["{csv}","--output","{output}","?discover:--discover"]},{"id":"qualify","label":"Priorizar leads","fields":[["csv","CSV de entrada","data/social.csv","csv"],["output","CSV salida","data/priorizados.csv"]],"argv":["{csv}","--output","{output}"]},{"id":"report","label":"Informe comercial","fields":[["csv","CSV","data/priorizados.csv","csv"],["query","Descripción",""]],"argv":["{csv}","--output","reports/informe.md","--query","{query}"]},{"id":"preview","label":"Mockups Stitch (perfil IG)","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","5"],["force","--force (regenerar)",false,"check"]],"argv":["{csv}","--limit","{limit}","--output","previews","?force:--force"]},{"id":"sample-posts","label":"Posts de muestra","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"content-calendar","label":"Calendario 30 días","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"profile-pic","label":"Foto de perfil","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"seo-plan","label":"SEO del perfil","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"contacts","label":"Extraer contactos","fields":[["csv","CSV","data/priorizados.csv","csv"],["output","CSV salida","data/contactos.csv"]],"argv":["{csv}","--output","{output}"]},{"id":"draft","label":"Mensaje de venta","fields":[["csv","CSV","data/priorizados.csv","csv"],["index","Índice del lead","0"],["step","Paso (1/2/3)","1"]],"argv":["{csv}","--index","{index}","--step","{step}"]},{"id":"whatsapp","label":"Enlaces WhatsApp","fields":[["csv","CSV","data/priorizados.csv","csv"],["cc","Código país","58"],["step","Paso (1/2/3)","1"]],"argv":["{csv}","--output","data/whatsapp.csv","--cc","{cc}","--step","{step}"]},{"id":"gmail-drafts","label":"Borradores Gmail","fields":[["csv","CSV","data/priorizados.csv","csv"],["limit","Cuántos","10"],["dry","--dry-run (solo .eml)",false,"check"]],"argv":["{csv}","--limit","{limit}","?dry:--dry-run"]},{"id":"publish","label":"🚀 Publicar previews a Firebase","fields":[["csv","CSV (opcional p/ preview_url)","","csv"],["deploy","--deploy (subir a Firebase)",false,"check"]],"argv":["?{csv}","?deploy:--deploy"]},{"id":"dashboard","label":"Dashboard HTML","fields":[["csv","CSV","data/priorizados.csv","csv"]],"argv":["{csv}"]},{"id":"track","label":"Ver seguimiento (CRM)","fields":[],"argv":[]},{"id":"menuflow-pipeline","label":"🍽 MinuFlow pipeline","fields":[["niche","Nicho","restaurantes"],["city","Ciudad","Barquisimeto"],["limit","Leads","20"],["demos","Demos de menú","5"]],"argv":["{niche}","{city}","--limit","{limit}","--demos","{demos}"]},{"id":"menuflow-audit","label":"MinuFlow: auditar","fields":[["csv","CSV","data/leads.csv","csv"],["output","CSV salida","data/menuflow.csv"],["discover","--discover",false,"check"]],"argv":["{csv}","--output","{output}","?discover:--discover"]},{"id":"menuflow-demo","label":"MinuFlow: demos de menú","fields":[["csv","CSV","data/menuflow.csv","csv"],["limit","Cuántos","10"]],"argv":["{csv}","--limit","{limit}"]},{"id":"menuflow-whatsapp","label":"MinuFlow: WhatsApp","fields":[["csv","CSV","data/menuflow.csv","csv"],["cc","Código país","58"]],"argv":["{csv}","--output","data/wa-menuflow.csv","--cc","{cc}"]},{"id":"setup","label":"🔧 Verificar instalación","fields":[],"argv":[]}]},ITEMS=[{"slug":"aqva-restaurante-iguazu","url":"https://teradevs-web.web.app/aqva-restaurante-iguazu/","kit":"web"},{"slug":"calden-del-soho","url":"https://teradevs-web.web.app/calden-del-soho/","kit":"web"},{"slug":"el-papagayo","url":"https://teradevs-web.web.app/el-papagayo/","kit":"web"},{"slug":"fogon-asado","url":"https://teradevs-web.web.app/fogon-asado/","kit":"web"},{"slug":"hierro-parrilla-san-telmo","url":"https://teradevs-web.web.app/hierro-parrilla-san-telmo/","kit":"web"},{"slug":"italpast-faena-buenos-aires","url":"https://teradevs-web.web.app/italpast-faena-buenos-aires/","kit":"web"},{"slug":"la-cocina","url":"https://teradevs-web.web.app/la-cocina/","kit":"web"},{"slug":"minuflow","url":"https://teradevs-web.web.app/minuflow/","kit":"web"},{"slug":"orinoco-grill","url":"https://teradevs-web.web.app/orinoco-grill/","kit":"web"},{"slug":"parrilla-pena","url":"https://teradevs-web.web.app/parrilla-pena/","kit":"web"},{"slug":"revire-brasas-bravas","url":"https://teradevs-web.web.app/revire-brasas-bravas/","kit":"web"},{"slug":"santos-manjares","url":"https://teradevs-web.web.app/santos-manjares/","kit":"web"},{"slug":"sismedical","url":"https://teradevs-web.web.app/sismedical/","kit":"web"},{"slug":"villegas-resto","url":"https://teradevs-web.web.app/villegas-resto/","kit":"web"},{"slug":"arepa-caracas","url":"https://teradevs-social.web.app/arepa-caracas/","kit":"social"},{"slug":"arepera-el-canario","url":"https://teradevs-social.web.app/arepera-el-canario/","kit":"social"},{"slug":"el-porteno","url":"https://teradevs-social.web.app/el-porteno/","kit":"social"},{"slug":"restaurante-arepera-luncheria-papa-agustin","url":"https://teradevs-social.web.app/restaurante-arepera-luncheria-papa-agustin/","kit":"social"},{"slug":"restaurante-asador-argentino-gordon-10","url":"https://teradevs-social.web.app/restaurante-asador-argentino-gordon-10/","kit":"social"},{"slug":"restaurante-espurnes","url":"https://teradevs-social.web.app/restaurante-espurnes/","kit":"social"}];
+let CSVS={"web":["audit.csv","leads.csv","priorizados.csv"],"social":["mf-test.csv","pipeline.csv","restaurantes-social.csv","restaurantes.csv","wa-mf-test.csv"]},ES=null,gotData=false;
+const LOCAL='http://127.0.0.1:4321';
+const $=id=>document.getElementById(id);
+const curKit=()=>$('kit').value;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const buildArgv=(tokens,vals)=>tokens.flatMap(t=>{
+  if(t.startsWith('?{')){const v=String(vals[t.slice(2,-1)]??'');return v?[v]:[];}
+  if(t.startsWith('?')){const p=t.slice(1).split(':');const v=String(vals[p[0]]??'');return v&&v!=='0'&&v!=='false'?[p.slice(1).join(':')]:[];}
+  return [t.replace(/\{(\w+)\}/g,(_,id)=>String(vals[id]??''))];
+});
+$('kit').value=KIT_HOME;
+$('grid').innerHTML=ITEMS.map(i=>'<a class="pv-card" href="'+i.url+'"><b>'+esc(i.slug)+'</b><span>'+String(i.kit||'').toUpperCase()+' · abrir ↗</span></a>').join('')||'<p style="color:#64748b">Aún no hay previews.</p>';
+function fillCmds(){$('cmd').innerHTML=(SPECS[curKit()]||[]).map(c=>'<option value="'+c.id+'">'+esc(c.label)+'</option>').join('');}
+function fillFields(){
+  const cmd=(SPECS[curKit()]||[]).find(c=>c.id===$('cmd').value);if(!cmd)return;$('fields').innerHTML='';
+  for(const [id,label,def,type] of cmd.fields){
+    const w=document.createElement('div');
+    if(type==='check'){w.innerHTML='<div class="chk"><input type="checkbox" id="f_'+id+'"><label for="f_'+id+'" style="margin:0">'+esc(label)+'</label></div>';}
+    else if(type==='csv'){
+      const opts=['<option value="">— ninguno —</option>'].concat((CSVS[curKit()]||[]).map(f=>'<option '+('data/'+f===def?'selected ':'')+'value="data/'+esc(f)+'">'+esc(f)+'</option>')).join('');
+      w.innerHTML='<label>'+esc(label)+'</label><select id="f_'+id+'">'+opts+'</select>';
+    }
+    else w.innerHTML='<label>'+esc(label)+'</label><input id="f_'+id+'" type="'+(Number(def)==def&&def!==''?'number':'text')+'" value="'+esc(def||'')+'">';
+    $('fields').appendChild(w);
+  }
+  $('warn').style.display=['pipeline','search','menuflow-pipeline','social-audit','menuflow-audit'].includes(cmd.id)?'block':'none';
+  $('urlRow').style.display=curKit()==='web'&&SPECS.web.find(c=>c.id==='redesign')?'':'none';
+}
+function chip(state,txt){const c=$('chip');c.className='chip '+state;c.textContent=txt;}
+async function ping(){
+  try{const rs=await Promise.all(['web','social'].map(k=>fetch(LOCAL+'/files?kit='+k,{cache:'no-store'})));
+    if(rs.some(r=>!r.ok))throw 0;
+    const all=await Promise.all(rs.map(r=>r.json()));CSVS={web:all[0],social:all[1]};
+    chip('ok','Panel local: conectado');fillFields();}
+  catch(e){chip('off','Panel local: sin acceso — clic para reintentar');}
+}
+$('chip').onclick=()=>ping();
+$('kit').onchange=()=>{fillCmds();fillFields();};
+$('cmd').onchange=fillFields;
+$('copyBtn').onclick=()=>navigator.clipboard.writeText($('cmdline').textContent).then(()=>{$('copyBtn').textContent='¡Copiado!';setTimeout(()=>$('copyBtn').textContent='Copiar comando',1500);});
+const btns=()=>[$('go'),$('quickGo'),$('urlGo')];
+const busy=on=>btns().forEach(b=>{if(b)b.disabled=on;});
+function runCommand(cmdId,vals,after){
+  const kit=curKit(),cmd=(SPECS[kit]||[]).find(c=>c.id===cmdId);if(!cmd)return;
+  const q=new URLSearchParams({kit,cmd:cmd.id});for(const id in vals)q.set(id,vals[id]);
+  const line='cd teradev-'+kit+'-kit && node '+SCRIPT[kit]+' '+cmd.id+' '+buildArgv(cmd.argv,vals).map(a=>/\s/.test(a)?'"'+a+'"':a).join(' ');
+  $('cmdline').textContent=line;$('cmdbox').style.display='block';
+  $('log').style.display='block';$('log').textContent='';$('status').className='st run';$('status').textContent='Ejecutando…';
+  busy(true);$('stopBtn').style.display='inline-block';gotData=false;
+  if(ES)ES.close();
+  ES=new EventSource(LOCAL+'/run?'+q);
+  ES.onmessage=e=>{gotData=true;$('log').textContent+=e.data+'\n';$('log').scrollTop=$('log').scrollHeight;};
+  ES.addEventListener('done',e=>{ES.close();ES=null;$('stopBtn').style.display='none';
+    const ok=e.data==='0';$('status').className='st '+(ok?'ok':'err');$('status').textContent=ok?'✔ Terminado correctamente':'✘ Terminó con errores (revisa el log)';
+    if(ok&&after){$('status').textContent='✔ Listo — ahora publicando…';runCommand(after.id,after.vals);}else busy(false);});
+  ES.addEventListener('fail',e=>{ES.close();ES=null;busy(false);$('stopBtn').style.display='none';$('status').className='st err';$('status').textContent='✘ '+e.data;});
+  ES.onerror=()=>{if(gotData)return;ES.close();ES=null;busy(false);$('stopBtn').style.display='none';
+    chip('off','Panel local: sin acceso — clic para reintentar');
+    $('status').className='st err';$('status').textContent='✘ Sin conexión al panel local. Abre EMPEZAR-AQUI.cmd en el PC y, si el navegador pregunta, permite el acceso a la red local. O copia el comando de arriba.';};
+}
+$('go').onclick=()=>{
+  const cmd=(SPECS[curKit()]||[]).find(c=>c.id===$('cmd').value);if(!cmd)return;const vals={};
+  for(const [id,,,type] of cmd.fields){const el=$('f_'+id);if(!el)continue;vals[id]=type==='check'?(el.checked?'1':''):el.value;}
+  runCommand(cmd.id,vals);
+};
+$('quickGo').onclick=()=>{
+  const spec=(SPECS[curKit()]||[]).find(c=>c.id==='pipeline');if(!spec)return;
+  const vals={};for(const [id,,def,type] of spec.fields)vals[id]=type==='check'?'':String(def??'');
+  if($('q_niche').value.trim())vals.niche=$('q_niche').value.trim();
+  if($('q_city').value.trim())vals.city=$('q_city').value.trim();
+  runCommand('pipeline',vals,{id:'publish',vals:{csv:'',deploy:'1'}});
+};
+$('urlGo').onclick=()=>{
+  const url=$('q_url').value.trim();if(!url)return;
+  runCommand('redesign',{url});
+};
+$('stopBtn').onclick=()=>fetch(LOCAL+'/stop',{method:'POST'}).catch(()=>{});
+fillCmds();fillFields();ping();
+</script><style id="tdv-fx-css">
+.tdv-fx-reveal{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.tdv-fx-reveal.tdv-fx-in{opacity:1;transform:none}
+.tdv-fx-card{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.tdv-fx-card:hover{transform:translateY(-4px)}
+.tdv-fx-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 65%)}
+.tdv-fx-card:hover::after{opacity:1}
+a[class*="btn" i],a[class*="cta" i],button,[class*="button" i]{transition:transform .25s,box-shadow .25s,filter .25s}
+a[class*="btn" i]:hover,a[class*="cta" i]:hover,button:hover,[class*="button" i]:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.tdv-fx-aurora{position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.45;filter:blur(70px);background:radial-gradient(40% 35% at 20% 20%,rgba(245,158,11,.28),transparent 60%),radial-gradient(35% 40% at 80% 25%,rgba(56,189,248,.20),transparent 60%),radial-gradient(40% 40% at 55% 85%,rgba(168,85,247,.18),transparent 60%);animation:tdvAurora 16s ease-in-out infinite alternate}
+@keyframes tdvAurora{to{transform:rotate(6deg) scale(1.12)}}
+.tdv-fx-marquee{overflow:hidden;white-space:nowrap}
+.tdv-fx-marquee>*{display:inline-block;animation:tdvMarq 18s linear infinite}
+@keyframes tdvMarq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tdv-fx-reveal{transition:none!important;opacity:1!important;transform:none!important}.tdv-fx-aurora{animation:none}.tdv-fx-marquee>*{animation:none}}
+</style>
+<script id="tdv-fx-js">
+(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var SEL='section,[class*="card" i],[class*="Card"],.item,article,[class*="feature" i],[class*="Feature"],[class*="benefit" i],[class*="service" i],[class*="Service"],[class*="price" i] li,[class*="grid" i]>div';
+var all=[].slice.call(document.querySelectorAll(SEL));
+var els=all.filter(function(e){var h=e.offsetHeight||0;return h>36&&h<(innerHeight*.92)&&!e.closest('nav,header,footer,.tdv-fx-aurora,script,style');});
+if(els.length>80)els=els.slice(0,80);
+els.forEach(function(e,i){e.classList.add('tdv-fx-reveal');e.style.transitionDelay=(Math.min(i%8,7)*60)+'ms';});
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('tdv-fx-in');io.unobserve(x.target);}});},{threshold:.1});
+els.forEach(function(e){io.observe(e);});
+document.addEventListener('pointermove',function(ev){var t=ev.target.closest&&ev.target.closest('a,button,[class*="card" i],[class*="Card"],[class*="btn" i],[class*="item" i]');if(!t||t.dataset.tdvCard)return;t.dataset.tdvCard='1';t.classList.add('tdv-fx-card');},{passive:true});
+document.addEventListener('pointermove',function(ev){var t=ev.target.closest&&ev.target.closest('.tdv-fx-card');if(!t)return;var r=t.getBoundingClientRect();t.style.setProperty('--mx',(ev.clientX-r.left)+'px');t.style.setProperty('--my',(ev.clientY-r.top)+'px');},{passive:true});
+if(document.body&&document.body.offsetHeight>innerHeight*1.4&&!document.getElementById('tdv-aurora')){var a=document.createElement('div');a.id='tdv-aurora';a.className='tdv-fx-aurora';a.setAttribute('aria-hidden','true');document.body.prepend(a);}
+}catch(e){}})();
+</script></body></html>

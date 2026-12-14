@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "teradevs-web",
+    "public": "previews",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  }
+}
